@@ -85,6 +85,16 @@ While building this project, I got practical experience with:
 - Using IF conditions to control workflow execution.
 - Integrating Gmail for email notifications.
 
+## 📸 Workflow Screenshots
+
+### 1. FAQ Storage Workflow
+
+![FAQ Storage Workflow](faq-storage-workflow.png)
+
+### 2. Customer Support Chatbot Workflow
+
+![Customer Support Chatbot](customer-support-chatbot.png)
+
 ## 👨‍💻 Final Thoughts
 
 This project helped me understand how AI agents can be used to solve real-world customer support problems.
