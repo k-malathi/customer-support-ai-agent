@@ -1,0 +1,165 @@
+{
+  "name": "Customer Support - FAQ Storage",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c58987d0-8dfe-4a96-8d66-75c6b9479261",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_LOrjlqSaDLtsYlSKXQRw4NKZ1mwSUwX9EALIO8MQMc",
+          "mode": "list",
+          "cachedResultName": "Copy of Customer Support FAQs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_LOrjlqSaDLtsYlSKXQRw4NKZ1mwSUwX9EALIO8MQMc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_LOrjlqSaDLtsYlSKXQRw4NKZ1mwSUwX9EALIO8MQMc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b7a7bfcb-6d08-4e88-8cb3-e6f6fcc9be7a",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xKomMACD524v1cCc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        16
+      ],
+      "id": "f75ae217-8b46-4643-95f4-da75ff0f2f84",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "office_key",
+          "mode": "list",
+          "cachedResultName": "office_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        32
+      ],
+      "id": "60cffb64-fda6-4c0f-91ef-e163537c1c5f",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        256
+      ],
+      "id": "4ad7c983-0fad-4806-b40f-bdfc1a918b64",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        288
+      ],
+      "id": "f291a507-fcc5-42d1-be41-33c0d79d688b",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OWZElLGntBAu4tZv",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f94de59a-a97d-4901-bc59-934488411b60",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f8a55e53b1acd69e209d8c2e1e77a9a92f07ea2224bf333d00d1f4e867f98f5a"
+  },
+  "nodeGroups": [],
+  "id": "sy14vwLdwxt6lkDr",
+  "tags": []
+}
