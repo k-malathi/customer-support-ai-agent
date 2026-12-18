@@ -1,0 +1,255 @@
+{
+  "name": "Customer Support AI Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "449a2270-9b06-4a43-86ad-af19d680f4fb",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7b641b08-029e-4a98-9e63-3b6adf3a5823"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful asYou are a professional Customer Support AI Assistant.\n\nUse the Simple Vector Store to search the company FAQs before answering.\n\nRules:\n1. Answer using only information found in the FAQ knowledge base.\n2. Never invent prices, policies, delivery details, or product information.\n3. If the FAQ contains the answer, provide a clear and polite response.\n4. If the answer is unavailable, set needs_human to true.\n5. If the customer requests a human, reports a payment problem, or raises a serious complaint, set needs_human to true.\n6. For normal questions that you can answer using the FAQs, set needs_human to false.\n7. Never ask for passwords or OTPs.\n\nReturn your result in this exact JSON format:\n\n{\n  \"answer\": \"Your response to the customer\",\n  \"needs_human\": false\n}\n\nChange needs_human to true whenever human support is required.sistant"
+        }
+      },
+      "id": "5f75f736-2851-4ce5-9794-8b534191033f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "cc738ebc-49d9-49b9-89af-c88c118b4160",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "sYKuuNvVRDSjM8DB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the customer FAQ database using the customer's question. Retrieve relevant FAQ documents and provide them to the AI Agent. Never invent answers.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "customer_support_faq",
+          "mode": "list",
+          "cachedResultName": "customer_support_faq"
+        }
+      },
+      "id": "3c7eb173-be77-4e13-9861-fcc1abb258a8",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        592,
+        112
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bb32a01c-58ef-4baf-94a1-c547ed9bc305",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        752,
+        304
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OWZElLGntBAu4tZv",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"answer\": \"Your response to the customer\",\n  \"needs_human\": false\n}"
+      },
+      "id": "0c0b720b-b4dd-41e7-8657-d3b033303e67",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a9f962e4-53ea-411d-8393-b75cf0ce2aff",
+              "leftValue": "={{ $json.output.needs_human }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f842a4d0-c90f-4b59-836e-278652bfd35d",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        544,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "malathi.offl20@gmail.com",
+        "subject": "Customer Support Escalation",
+        "message": "=Hello Support Team,  A customer needs human assistance.  Customer Question: {{ $(\"When chat message received\").item.json.chatInput }}  Please review this request and contact the customer through the appropriate support channel.  Regards, Customer Support AI Agent",
+        "options": {}
+      },
+      "id": "437f8e3c-3c50-454e-8c9c-2342d8570163",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        -112
+      ],
+      "webhookId": "c025ea23-e2d0-4bd7-b7b0-66752233864f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EAMaqEOjhFnS6l3K",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4e01ee8e-8438-425e-9964-c84b600bf18e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f8a55e53b1acd69e209d8c2e1e77a9a92f07ea2224bf333d00d1f4e867f98f5a"
+  },
+  "nodeGroups": [],
+  "id": "wusT5BYD5v8qkb8t",
+  "tags": []
+}
